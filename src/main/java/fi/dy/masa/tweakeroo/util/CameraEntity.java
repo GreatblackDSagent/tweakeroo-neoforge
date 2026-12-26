@@ -2,9 +2,10 @@ package fi.dy.masa.tweakeroo.util;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.jetbrains.annotations.ApiStatus;
+
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.chat.ChatAbilities;
@@ -13,16 +14,17 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.stats.StatsCounter;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.ApiStatus;
+
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.tweakeroo.Tweakeroo;
 import fi.dy.masa.tweakeroo.config.Configs;
 import fi.dy.masa.tweakeroo.config.FeatureToggle;
+import fi.dy.masa.tweakeroo.data.CameraPresetManager;
 
 public class CameraEntity extends LocalPlayer
 {
@@ -67,15 +69,15 @@ public class CameraEntity extends LocalPlayer
 
         if (camera != null && Configs.Generic.FREE_CAMERA_PLAYER_MOVEMENT.getBooleanValue() == false)
         {
-            Options options = Minecraft.getInstance().options;
+            var presses = CameraUtils.getRealInput(Minecraft.getInstance().player).keyPresses;
 
             camera.updateLastTickPosition();
 
-            if (options.keySprint.isDown())
+            if (presses.sprint())
             {
                 sprinting = true;
             }
-            else if (options.keyUp.isDown() == false && options.keyDown.isDown() == false)
+            else if (presses.forward() == false && presses.backward() == false)
             {
                 sprinting = false;
             }
@@ -112,6 +114,35 @@ public class CameraEntity extends LocalPlayer
 
         this.setDeltaMovement(new Vec3(x, y, z));
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.updateActiveFreeCamPreset();
+    }
+
+    private void updateActiveFreeCamPreset()
+    {
+        if (!Configs.Generic.FREE_CAMERA_LIVE_UPDATE_PRESET.getBooleanValue())
+        {
+            return;
+        }
+
+        CameraPresetManager manager = CameraPresetManager.getInstance();
+        CameraPreset activePreset = manager.get(manager.getActivePreset());
+
+        if (activePreset == null)
+        {
+            return;
+        }
+
+        Vec3 pos = this.getEyePosition();
+        float yaw = this.getYRot();
+        float pitch = this.getXRot();
+
+        if (activePreset.getPos().equals(pos) && activePreset.getYaw() == yaw && activePreset.getPitch() == pitch)
+        {
+            return;
+        }
+
+        CameraPreset newPreset = new CameraPreset(activePreset.getId(), activePreset.getName(), activePreset.getDim(), pos, yaw, pitch);
+        CameraUtils.updatePreset(newPreset);
     }
 
     private void updateLastTickPosition()
@@ -152,7 +183,7 @@ public class CameraEntity extends LocalPlayer
     public void updateCameraRotations(float yawChange, float pitchChange)
     {
         float yaw = this.getYRot() + yawChange * 0.15F;
-        float pitch = Mth.clamp(this.getXRot() + pitchChange * 0.15F, -90F, 90F);
+        float pitch = MathUtils.clamp(this.getXRot() + pitchChange * 0.15F, -90F, 90F);
 
         this.setYRot(yaw);
         this.setXRot(pitch);
@@ -189,7 +220,7 @@ public class CameraEntity extends LocalPlayer
 
 //        Tweakeroo.LOGGER.error("CameraEntity::new() [PLAYER] eyePos [{}], pos [{}], blockPos [{}] // Velocity [{}]", eyePos.toString(), entityPos.toString(), blockPos.toShortString(), player.getVelocity().toString());
 
-        camera.setPosRaw(entityPos.x(), entityPos.y() + 0.125f, entityPos.z());
+        camera.setPosRaw(entityPos.x(), entityPos.y() + 0.250f, entityPos.z());
         camera.setYRot(yaw);
         camera.setXRot(pitch);
         camera.setDeltaMovement(Vec3.ZERO);
@@ -257,6 +288,7 @@ public class CameraEntity extends LocalPlayer
         if (mc.level != null && mc.player != null)
         {
 	        ResourceKey<Level> dim = mc.level.dimension();
+            CameraPresetManager manager = CameraPresetManager.getInstance();
 
             if (enabled && preset != null &&
 	            preset.getId() > -1)
@@ -264,6 +296,7 @@ public class CameraEntity extends LocalPlayer
 				if (preset.getDim().equals(dim.identifier()))
 				{
 					createAndSetCameraAtPreset(mc, preset);
+					manager.setActivePreset(preset.getId());
 				}
 				else
 				{
@@ -273,10 +306,12 @@ public class CameraEntity extends LocalPlayer
 	        else if (enabled)
 	        {
 		        createAndSetCamera(mc);
+		        manager.setActivePreset(-1);
 	        }
             else
             {
                 removeCamera(mc);
+                manager.setActivePreset(-1);
             }
 
 //            mc.gameRenderer.setRenderHand(! enabled);
@@ -325,9 +360,9 @@ public class CameraEntity extends LocalPlayer
             mc.setCameraEntity(originalCameraWasPlayer ? mc.player : originalCameraEntity);
             mc.smartCull = cullChunksOriginal;
 
-            final int chunkX = Mth.floor(camera.getX() / 16.0) >> 4;
-            final int chunkZ = Mth.floor(camera.getZ() / 16.0) >> 4;
-            CameraUtils.markChunksForRebuildOnDeactivation(chunkX, chunkZ);
+//            final int chunkX = Mth.floor(camera.getX() / 16.0) >> 4;
+//            final int chunkZ = Mth.floor(camera.getZ() / 16.0) >> 4;
+//            CameraUtils.markChunksForRebuildOnDeactivation(chunkX, chunkZ);
         }
 
         originalCameraEntity = null;

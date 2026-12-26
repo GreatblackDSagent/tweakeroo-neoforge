@@ -96,6 +96,8 @@ public class Configs implements IConfigHandler
 		public static final ConfigBooleanHotkeyed	FREE_CAMERA_SHOW_HANDS				= new ConfigBooleanHotkeyed ("freeCameraShowHands", false, "").apply(GENERIC_KEY);
 		public static final ConfigBooleanHotkeyed	FREE_CAMERA_SHOW_HOTBAR				= new ConfigBooleanHotkeyed ("freeCameraShowHotBar", false, "").apply(GENERIC_KEY);
 	    public static final ConfigBooleanHotkeyed	FREE_CAMERA_SHOW_STATUS_BARS    	= new ConfigBooleanHotkeyed ("freeCameraShowStatusBars", false, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   FREE_CAMERA_ACTIVATE_LAST_PRESET    = new ConfigBooleanHotkeyed("freeCameraActivateLastPreset", false, "").apply(GENERIC_KEY);
+        public static final ConfigBooleanHotkeyed   FREE_CAMERA_LIVE_UPDATE_PRESET      = new ConfigBooleanHotkeyed("freeCameraLiveUpdatePreset", false, "").apply(GENERIC_KEY);
         public static final ConfigDouble        	GAMMA_OVERRIDE_VALUE                = new ConfigDouble      ("gammaOverrideValue", 16, 0, 32).apply(GENERIC_KEY);
         public static final ConfigBoolean       	HAND_RESTOCK_PRE                    = new ConfigBoolean     ("handRestockPre", true).apply(GENERIC_KEY);
         public static final ConfigInteger       	HAND_RESTOCK_PRE_THRESHOLD          = new ConfigInteger     ("handRestockPreThreshold", 6, 1, 64).apply(GENERIC_KEY);
@@ -173,12 +175,12 @@ public class Configs implements IConfigHandler
         public static final ConfigOptionList    	UTILITY_HAND_SLOT                   = new ConfigOptionList  ("utilityHandSlot", HandSlot.MAIN_HAND).apply(GENERIC_KEY);
         public static final ConfigBooleanHotkeyed	WEAPON_SWAP_BETTER_ENCHANTS			= new ConfigBooleanHotkeyed ("weaponSwapBetterEnchants", true, "").apply(GENERIC_KEY);
         public static final ConfigBoolean			ZOOM_ADJUST_MOUSE_SENSITIVITY       = new ConfigBoolean     ("zoomAdjustMouseSensitivity", true).apply(GENERIC_KEY);
-        public static final ConfigDouble			ZOOM_FOV                            = new ConfigDouble      ("zoomFov", 30, 0.01, 358.7).apply(GENERIC_KEY);
-        public static final ConfigDouble			ZOOM_FOV_DIFFERENCE                 = new ConfigDouble      ("zoomFovDifference", 1, 0.01, 359.99).apply(GENERIC_KEY);
-        public static final ConfigDouble            ZOOM_FOV_DIFFERENCE_CTRL            = new ConfigDouble      ("zoomFovDifferenceCtrl", 5, 0, 359.99).apply(GENERIC_KEY);
+        public static final ConfigDouble			ZOOM_FOV                            = new ConfigDouble      ("zoomFov", 30, 1, 160).apply(GENERIC_KEY);
+        public static final ConfigDouble			ZOOM_FOV_DIFFERENCE                 = new ConfigDouble      ("zoomFovDifference", 1, 0.01, 159.99).apply(GENERIC_KEY);
+        public static final ConfigDouble            ZOOM_FOV_DIFFERENCE_CTRL            = new ConfigDouble      ("zoomFovDifferenceCtrl", 5, 0, 159.99).apply(GENERIC_KEY);
         public static final ConfigBoolean			ZOOM_RESET_FOV_ON_ACTIVATE          = new ConfigBoolean     ("zoomResetFovOnActivate", true).apply(GENERIC_KEY);
-        public static final ConfigDouble			ZOOM_MINIMUM_FOV                    = new ConfigDouble      ("zoomMinimumFov", 0, 0, 360).apply(GENERIC_KEY);
-        public static final ConfigDouble            ZOOM_MAXIMUM_FOV                    = new ConfigDouble      ("zoomMaximumFov", 360, 0, 360).apply(GENERIC_KEY);
+        public static final ConfigDouble			ZOOM_MINIMUM_FOV                    = new ConfigDouble      ("zoomMinimumFov", 1, 1, 160).apply(GENERIC_KEY);
+        public static final ConfigDouble            ZOOM_MAXIMUM_FOV                    = new ConfigDouble      ("zoomMaximumFov", 160, 1, 160).apply(GENERIC_KEY);
 
         public static final ImmutableList<@NotNull IConfigBase> OPTIONS = ImmutableList.of(
                 ACCURATE_PLACEMENT_PROTOCOL_MODE,
@@ -200,6 +202,8 @@ public class Configs implements IConfigHandler
 				FREE_CAMERA_SHOW_HANDS,
 				FREE_CAMERA_SHOW_HOTBAR,
                 FREE_CAMERA_SHOW_STATUS_BARS,
+                FREE_CAMERA_ACTIVATE_LAST_PRESET,
+                FREE_CAMERA_LIVE_UPDATE_PRESET,
                 HAND_RESTOCK_PRE,
                 HANGABLE_ENTITY_BYPASS_INVERSE,
                 INVENTORY_PREVIEW_VILLAGER_BG_COLOR,
@@ -322,6 +326,8 @@ public class Configs implements IConfigHandler
 				FREE_CAMERA_PLAYER_MOVEMENT,
 				FREE_CAMERA_SHOW_HANDS,
 				FREE_CAMERA_SHOW_HOTBAR,
+                FREE_CAMERA_ACTIVATE_LAST_PRESET,
+                FREE_CAMERA_LIVE_UPDATE_PRESET,
                 ROCKET_SWAP_ALLOW_EXPLOSIONS,
                 TOOL_SWAP_BETTER_ENCHANTS,
                 TOOL_SWAP_PREFER_FORTUNE_OVERRIDE,

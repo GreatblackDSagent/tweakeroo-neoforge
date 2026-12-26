@@ -1,7 +1,7 @@
 [versions]
 range-fml = "[4,)"
-range-game = "[26,)"
-range-neoforge = "[26,)"
+range-game = "[26.4,26.5)"
+range-neoforge = "[26.4,)"
 range-mafglib = "[0.4,)"
 
 mod-link = "https://github.com/CagayakeGirls/tweakeroo-neoforge"

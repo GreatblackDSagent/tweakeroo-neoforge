@@ -44,7 +44,6 @@ public class Callbacks
 
     public static void init(Minecraft mc)
     {
-//		FeatureToggle.TWEAK_F3_CURSOR.setValueChangeCallback(new FeatureCallbackF3Toggle(FeatureToggle.TWEAK_F3_CURSOR, mc));
         FeatureToggle.TWEAK_GAMMA_OVERRIDE.setValueChangeCallback(new FeatureCallbackGamma(FeatureToggle.TWEAK_GAMMA_OVERRIDE, mc));
         FeatureToggle.TWEAK_DARKNESS_VISIBILITY.setValueChangeCallback(new FeatureCallbackDarkness(FeatureToggle.TWEAK_DARKNESS_VISIBILITY, mc));
 
@@ -56,13 +55,21 @@ public class Callbacks
                                                                                 FeatureToggle.TWEAK_PLACEMENT_RESTRICTION.setBooleanValue(cfg.getBooleanValue());
                                                                             }
                                                                         });
-        FeatureToggle.TWEAK_FREE_CAMERA.setValueChangeCallback((cfg) -> CameraEntity.setCameraState(cfg.getBooleanValue(), null));
+        FeatureToggle.TWEAK_FREE_CAMERA.setValueChangeCallback((cfg) -> {
+			CameraPreset preset = null;
+			if (cfg.getBooleanValue() && Configs.Generic.FREE_CAMERA_ACTIVATE_LAST_PRESET.getBooleanValue() && mc.level != null) {
+                CameraPresetManager manager = CameraPresetManager.getInstance();
+                int id = manager.getLastPreset(mc.level.dimension());
+                preset = manager.get(id);
+			}
+	        CameraEntity.setCameraState(cfg.getBooleanValue(), preset);
+        });
         FeatureToggle.TWEAK_HOLD_ATTACK.setValueChangeCallback(new FeatureCallbackHold(mc.options.keyAttack));
         FeatureToggle.TWEAK_HOLD_USE.setValueChangeCallback(new FeatureCallbackHold(mc.options.keyUse));
         Configs.Generic.ENTITY_DATA_SYNC.setValueChangeCallback((config) -> EntityDataManager.getInstance().onEntityDataSyncToggled(config));
 
         IHotkeyCallback callbackGeneric = new KeyCallbackHotkeysGeneric(mc);
-        IHotkeyCallback callbackMessage = new KeyCallbackHotkeyWithMessage(mc);
+        IHotkeyCallback callbackMessage = new KeyCallbackHotkeyWithMessage();
 		IHotkeyCallback callbackFreeCamPresets = new KeyCallbackFreeCameraPresets(mc);
 
         Hotkeys.BREAKING_RESTRICTION_MODE_COLUMN.getKeybind().setCallback(callbackGeneric);
@@ -121,7 +128,6 @@ public class Callbacks
         Hotkeys.AREA_SELECTION_ADD_TO_LIST.getKeybind().setCallback(callbackGeneric);
         Hotkeys.AREA_SELECTION_REMOVE_FROM_LIST.getKeybind().setCallback(callbackGeneric);
 
-//        Hotkeys.SKIP_ALL_RENDERING.getKeybind().setCallback(callbackMessage);
         Hotkeys.SKIP_WORLD_RENDERING.getKeybind().setCallback(callbackMessage);
 
         Configs.Generic.TOOL_SWITCHABLE_SLOTS.setValueChangeCallback((cfg) -> InventoryUtils.setToolSwitchableSlots(cfg.getStringValue()));
@@ -158,32 +164,6 @@ public class Callbacks
 	    );
         Configs.Disable.DISABLE_TICKRATE_PLAYER_SLOWDOWN.setValueChangeCallback(new TickRateYeetToggle());
     }
-
-//	public static class FeatureCallbackF3Toggle implements IValueChangeCallback<IConfigBoolean>
-//	{
-//		private final Minecraft mc;
-//
-//		public FeatureCallbackF3Toggle(FeatureToggle feature, Minecraft mc)
-//		{
-//			this.mc = mc;
-//			this.applyValue(mc.debugEntries, feature.getBooleanValue());
-//		}
-//
-//		@Override
-//		public void onValueChanged(IConfigBoolean config)
-//		{
-//			this.applyValue(this.mc.debugEntries, config.getBooleanValue());
-//		}
-//
-//		private void applyValue(DebugScreenEntryList profile, boolean enable)
-//		{
-//			if (enable &&
-//					profile.getStatus(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR) != DebugScreenEntryStatus.ALWAYS_ON)
-//			{
-//				profile.setStatus(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR, DebugScreenEntryStatus.ALWAYS_ON);
-//			}
-//		}
-//	}
 
     public static class FeatureCallbackHold implements IValueChangeCallback<IConfigBoolean>
     {
@@ -350,27 +330,9 @@ public class Callbacks
 
     public static class KeyCallbackHotkeyWithMessage implements IHotkeyCallback
     {
-        private final Minecraft mc;
-
-        public KeyCallbackHotkeyWithMessage(Minecraft mc)
-        {
-            this.mc = mc;
-        }
-
         @Override
         public boolean onKeyAction(KeyAction action, IKeybind key)
         {
-			// TODO -- They removed the old boolean -- This is cursed now.
-//            if (key == Hotkeys.SKIP_ALL_RENDERING.getKeybind())
-//            {
-//	            MiscTweaks.skipAlLRendering = !MiscTweaks.skipAlLRendering;
-//
-//                String pre = MiscTweaks.skipAlLRendering ? GuiBase.TXT_GREEN : GuiBase.TXT_RED;
-//                String status = StringUtils.translate("tweakeroo.message.value." + (MiscTweaks.skipAlLRendering ? "on" : "off"));
-//                String message = StringUtils.translate("tweakeroo.message.toggled", "Skip All Rendering", pre + status + GuiBase.TXT_RST);
-//                InfoUtils.printActionbarMessage(message);
-//            }
-//            else
 			if (key == Hotkeys.SKIP_WORLD_RENDERING.getKeybind())
             {
                 skipWorldRendering = !skipWorldRendering;

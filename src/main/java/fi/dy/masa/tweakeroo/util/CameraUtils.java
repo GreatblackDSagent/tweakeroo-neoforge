@@ -5,6 +5,8 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
@@ -22,19 +24,8 @@ public class CameraUtils
 {
     private static float cameraYaw;
     private static float cameraPitch;
-    private static boolean freeCameraSpectator;
 
-    public static void setFreeCameraSpectator(boolean isSpectator)
-    {
-        freeCameraSpectator = isSpectator;
-    }
-
-    public static boolean getFreeCameraSpectator()
-    {
-        return freeCameraSpectator;
-    }
-
-    public static boolean shouldPreventPlayerInputs()
+	public static boolean shouldPreventPlayerInputs()
     {
         return FeatureToggle.TWEAK_FREE_CAMERA.getBooleanValue() &&
                Configs.Generic.FREE_CAMERA_PLAYER_INPUTS.getBooleanValue() == false;
@@ -49,6 +40,16 @@ public class CameraUtils
     public static float getCameraYaw()
     {
         return net.minecraft.util.Mth.wrapDegrees(cameraYaw);
+    }
+
+    public static ClientInput getRealInput(LocalPlayer player)
+    {
+        if (player.input instanceof DummyMovementInput dummy && dummy.getRealInput() != null)
+        {
+            return dummy.getRealInput();
+        }
+
+        return player.input;
     }
 
     public static float getCameraPitch()
@@ -267,11 +268,12 @@ public class CameraUtils
 		{
 			if (mc.level.dimension().identifier().equals(preset.getDim()))
 			{
-				CameraPresetManager.getInstance().setLastPreset(preset.getId());
+				CameraPresetManager.getInstance().setLastPreset(preset.getId(), mc.level.dimension());
 
 				if (FeatureToggle.TWEAK_FREE_CAMERA.getBooleanValue())
 				{
 					CameraEntity.updatePositionAtPreset(preset);
+					CameraPresetManager.getInstance().setActivePreset(preset.getId());
 				}
 				else
 				{

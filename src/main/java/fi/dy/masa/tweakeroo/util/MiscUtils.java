@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.CreateFlatWorldScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
@@ -26,7 +25,6 @@ import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -64,6 +62,7 @@ import net.minecraft.world.phys.Vec3;
 import fi.dy.masa.malilib.gui.Message;
 import fi.dy.masa.malilib.util.FileUtils;
 import fi.dy.masa.malilib.util.InfoUtils;
+import fi.dy.masa.malilib.util.MathUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 import fi.dy.masa.malilib.util.position.PositionUtils;
 import fi.dy.masa.malilib.util.time.TickUtils;
@@ -134,32 +133,32 @@ public class MiscUtils
                                                               double rampAmount,
                                                               double decelerationFactor)
     {
-        Options options = Minecraft.getInstance().options;
+        var presses = CameraUtils.getRealInput(Minecraft.getInstance().player).keyPresses;
         int forward = 0;
         int vertical = 0;
         int strafe = 0;
 
-        if (options.keyUp.isDown())
+        if (presses.forward())
         {
             forward += 1;
         }
-        if (options.keyDown.isDown())
+        if (presses.backward())
         {
             forward -= 1;
         }
-        if (options.keyLeft.isDown())
+        if (presses.left())
         {
             strafe += 1;
         }
-        if (options.keyRight.isDown())
+        if (presses.right())
         {
             strafe -= 1;
         }
-        if (options.keyJump.isDown())
+        if (presses.jump())
         {
             vertical += 1;
         }
-        if (options.keyShift.isDown())
+        if (presses.shift())
         {
             vertical -= 1;
         }
@@ -187,7 +186,7 @@ public class MiscUtils
                 current = 0.0;
             }
 
-            current = Mth.clamp(current + rampAmount, -1.0, 1.0);
+            current = MathUtils.clamp(current + rampAmount, -1.0, 1.0);
         }
         else
         {
